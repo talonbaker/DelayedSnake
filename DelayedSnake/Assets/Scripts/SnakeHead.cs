@@ -37,8 +37,14 @@ public class SnakeHead : MonoBehaviour
     List<SnakeBodySegment> body;
     Direction currentDirection;
 
+    [Header("References")]
+    [Tooltip("Optional explicit reference. Leave empty to auto-discover by type.")]
+    public GameController controller;
+
     void Start()
     {
+        if (controller == null) controller = GameController.InstanceOrSpawn();
+
         currentDirection = startingDirection;
         ApplyHeadRotation();
 
@@ -71,6 +77,8 @@ public class SnakeHead : MonoBehaviour
 
     void Update()
     {
+        if (controller != null && controller.CurrentState == GameController.State.GameOver) return;
+
         Direction? pressed = ReadInput();
         if (!pressed.HasValue) return;
 
@@ -100,6 +108,11 @@ public class SnakeHead : MonoBehaviour
         ApplyHeadRotation();
 
         RefreshBody();
+
+        if (controller != null && !controller.IsInBounds(transform.position))
+        {
+            controller.TriggerGameOver();
+        }
     }
 
     void RefreshBody()
