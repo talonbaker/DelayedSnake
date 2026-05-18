@@ -122,10 +122,8 @@ public class SnakeHead : MonoBehaviour
         transform.position += DirectionToVector(dir) * cellSize;
         ApplyHeadRotation();
 
-        if (FoodSpawner.Instance != null && FoodSpawner.Instance.TryEatAt(transform.position))
-        {
-            Grow();
-        }
+        bool ateFood = FoodSpawner.Instance != null && FoodSpawner.Instance.TryEatAt(transform.position);
+        if (ateFood) Grow();
 
         while (headPositionHistory.Count > currentBodyLength)
         {
@@ -138,6 +136,20 @@ public class SnakeHead : MonoBehaviour
         if (controller != null && (!controller.IsInBounds(transform.position) || DidHitOwnBody()))
         {
             controller.TriggerGameOver();
+            return;
+        }
+
+        if (ateFood)
+        {
+            int snakeCells = 1 + currentBodyLength;
+            if (controller != null && snakeCells >= controller.PlayfieldCellCount)
+            {
+                controller.TriggerWin();
+            }
+            else if (FoodSpawner.Instance != null)
+            {
+                FoodSpawner.Instance.SpawnNext();
+            }
         }
     }
 

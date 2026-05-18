@@ -53,11 +53,10 @@ public class FoodSpawner : MonoBehaviour
         if ((activeFood.transform.position - worldPos).sqrMagnitude > 1e-4f) return false;
         Destroy(activeFood.gameObject);
         activeFood = null;
-        SpawnNext();
         return true;
     }
 
-    void SpawnNext()
+    public void SpawnNext()
     {
         if (controller == null) return;
 
