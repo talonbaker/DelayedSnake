@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or idea
+    url: https://github.com/talonbaker/DelayedSnake/discussions
+    about: For open-ended discussion that isn't yet a tracked Epic, Story, Bug, or Decision.

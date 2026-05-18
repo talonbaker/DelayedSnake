@@ -1,0 +1,54 @@
+name: Epic
+description: A long-running phase that contains multiple Stories.
+title: "[Epic] "
+labels: ["type:epic", "status:backlog"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use Epics for phases of work that span multiple Stories and weeks.
+        Stories live as their own Issues and link back to the Epic.
+  - type: input
+    id: outcome
+    attributes:
+      label: Outcome
+      description: One sentence — what does shipping this Epic let a player or developer do that they couldn't before?
+      placeholder: "Players can complete a full snake run with score, growth, and game-over feedback."
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: What is in, what is explicitly out. Out-of-scope items become future Epics.
+      placeholder: |
+        In:
+        - Wall collisions
+        - Self collisions
+        - Food + growth
+        - Score UI
+
+        Out:
+        - High-score persistence
+        - Sound
+    validations:
+      required: true
+  - type: textarea
+    id: stories
+    attributes:
+      label: Stories
+      description: Linked Stories. Fill in as they get cut. Each Story is a separate Issue.
+      value: |
+        - [ ] #
+        - [ ] #
+        - [ ] #
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: How we'll know the Epic is done.
+      placeholder: |
+        - All linked Stories are merged.
+        - Manual playtest passes the golden path: start → eat 5 apples → die on wall → restart.
+    validations:
+      required: true

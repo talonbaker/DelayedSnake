@@ -1,0 +1,56 @@
+name: Story
+description: One work packet — should fit in a single PR.
+title: "[Story] "
+labels: ["type:story", "status:backlog"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A Story is the smallest unit of trackable work. One Story → one PR.
+        If it can't fit in one PR, split it.
+  - type: input
+    id: epic
+    attributes:
+      label: Epic
+      description: Link to the parent Epic Issue (e.g. `#42`). Use `n/a` for stand-alone Stories.
+      placeholder: "#"
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What is this Story doing? Two sentences max.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Concrete, checkable list. The PR closing this Story must satisfy every item.
+      value: |
+        - [ ]
+        - [ ]
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes / decisions
+      description: Any pre-decided defaults so a Sonnet can run unattended.
+  - type: dropdown
+    id: stream
+    attributes:
+      label: Stream
+      description: Which area of the codebase does this touch?
+      options:
+        - stream:gameplay
+        - stream:ui
+        - stream:art
+        - stream:audio
+        - stream:tools
+        - stream:ci
+        - stream:docs
+    validations:
+      required: true

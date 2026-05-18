@@ -1,0 +1,99 @@
+# Source of truth for GitHub labels. Sync to the repo with:
+#
+#   gh label create <name> --color <hex> --description "<desc>" --force
+#
+# (Or use a label-sync action — but for a solo repo gh CLI is fine.)
+#
+# Labels are orthogonal: an Issue typically has one of each axis (type, stream,
+# status, severity) plus zero or more cross-cutting tags.
+
+# ---- type ----
+- name: type:epic
+  color: 5319e7
+  description: Long-running phase containing multiple Stories.
+- name: type:story
+  color: 1d76db
+  description: One work packet — one PR.
+- name: type:bug
+  color: d73a4a
+  description: Something is broken or wrong.
+- name: type:decision
+  color: fbca04
+  description: An open question awaiting a pick.
+
+# ---- stream (area of codebase) ----
+- name: stream:gameplay
+  color: 0e8a16
+  description: Core gameplay mechanics.
+- name: stream:ui
+  color: 0e8a16
+  description: UI, HUD, menus.
+- name: stream:art
+  color: 0e8a16
+  description: Sprites, materials, visual polish.
+- name: stream:audio
+  color: 0e8a16
+  description: Sound effects, music.
+- name: stream:tools
+  color: 0e8a16
+  description: Editor tooling, scripts.
+- name: stream:ci
+  color: 0e8a16
+  description: CI, build automation.
+- name: stream:docs
+  color: 0e8a16
+  description: README, in-repo docs, CLAUDE.md updates.
+
+# ---- status ----
+- name: status:triage
+  color: ededed
+  description: Needs evaluation before being scheduled.
+- name: status:backlog
+  color: ededed
+  description: Scheduled but not yet started.
+- name: status:ready
+  color: c2e0c6
+  description: Ready to start, all blockers resolved.
+- name: status:in-progress
+  color: bfd4f2
+  description: Actively being worked.
+- name: status:in-review
+  color: fbca04
+  description: PR open, awaiting review.
+- name: status:awaits-weekend-test
+  color: fef2c0
+  description: Needs interactive testing at home this weekend.
+- name: status:awaiting-decision
+  color: fbca04
+  description: Blocked on a decision-request.
+- name: status:blocked
+  color: e99695
+  description: Blocked on an external dependency.
+- name: status:done
+  color: 0e8a16
+  description: Shipped.
+
+# ---- severity (Bugs only) ----
+- name: severity:critical
+  color: b60205
+  description: Blocks play or causes data loss.
+- name: severity:high
+  color: d93f0b
+  description: Player-visible with no workaround.
+- name: severity:medium
+  color: fbca04
+  description: Player-visible with a workaround.
+- name: severity:low
+  color: c5def5
+  description: Cosmetic or developer-only.
+
+# ---- cross-cutting ----
+- name: tech-debt
+  color: 5319e7
+  description: Cleanup that doesn't ship player value but pays dividends.
+- name: feel-tuning
+  color: f9d0c4
+  description: Tweaks to game feel — timing, easing, juice.
+- name: good-first-task
+  color: 7057ff
+  description: Self-contained, well-scoped, ideal for an unattended Sonnet.
