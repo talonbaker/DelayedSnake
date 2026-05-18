@@ -109,10 +109,21 @@ public class SnakeHead : MonoBehaviour
 
         RefreshBody();
 
-        if (controller != null && !controller.IsInBounds(transform.position))
+        if (controller != null && (!controller.IsInBounds(transform.position) || DidHitOwnBody()))
         {
             controller.TriggerGameOver();
         }
+    }
+
+    bool DidHitOwnBody()
+    {
+        const float epsSqr = 1e-4f;
+        Vector3 head = transform.position;
+        for (int i = 0; i < headPositionHistory.Count; i++)
+        {
+            if ((headPositionHistory[i] - head).sqrMagnitude < epsSqr) return true;
+        }
+        return false;
     }
 
     void RefreshBody()
