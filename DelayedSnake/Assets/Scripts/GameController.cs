@@ -7,7 +7,7 @@ public class GameController : MonoBehaviour
 {
     public static GameController Instance { get; private set; }
 
-    public enum State { Playing, GameOver }
+    public enum State { TitleScreen, Playing, GameOver }
 
     [Header("Playfield")]
     [Tooltip("Playfield size in cells (width x height). Should match the visible play area on the notebook background.")]
@@ -23,10 +23,12 @@ public class GameController : MonoBehaviour
     [Tooltip("Key that reloads the scene when the snake is dead.")]
     public KeyCode restartKey = KeyCode.R;
 
-    public State CurrentState { get; private set; } = State.Playing;
+    public State CurrentState { get; private set; } = State.TitleScreen;
 
     public event Action OnGameOver;
     public event Action OnGameRestarting;
+    public event Action<State> OnStateChanged;
+    public event Action OnPlayStarted;
 
     public static GameController InstanceOrSpawn()
     {
@@ -76,11 +78,20 @@ public class GameController : MonoBehaviour
             && worldPos.y <= center.y + halfH + eps;
     }
 
+    public void StartPlaying()
+    {
+        if (CurrentState == State.Playing) return;
+        CurrentState = State.Playing;
+        OnPlayStarted?.Invoke();
+        OnStateChanged?.Invoke(CurrentState);
+    }
+
     public void TriggerGameOver()
     {
         if (CurrentState == State.GameOver) return;
         CurrentState = State.GameOver;
         OnGameOver?.Invoke();
+        OnStateChanged?.Invoke(CurrentState);
     }
 
     public void RestartScene()

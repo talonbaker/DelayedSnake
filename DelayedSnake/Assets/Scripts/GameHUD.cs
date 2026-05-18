@@ -19,6 +19,7 @@ public class GameHUD : MonoBehaviour
     Text scoreLabel;
     Text delayLabel;
     GameObject gameOverGroup;
+    GameObject canvasRoot;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void EnsureExists()
@@ -41,8 +42,10 @@ public class GameHUD : MonoBehaviour
         {
             controller.OnGameOver += HandleGameOver;
             controller.OnGameRestarting += HandleGameRestarting;
+            controller.OnStateChanged += HandleStateChanged;
         }
 
+        SyncVisibility();
         RefreshLabels();
     }
 
@@ -53,12 +56,14 @@ public class GameHUD : MonoBehaviour
         {
             controller.OnGameOver -= HandleGameOver;
             controller.OnGameRestarting -= HandleGameRestarting;
+            controller.OnStateChanged -= HandleStateChanged;
         }
     }
 
     void BuildHud()
     {
         var canvasGo = new GameObject("HUD Canvas");
+        canvasRoot = canvasGo;
         canvasGo.transform.SetParent(transform, false);
         var canvas = canvasGo.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -119,6 +124,14 @@ public class GameHUD : MonoBehaviour
     void HandleScoreChanged(int score) => RefreshLabels();
     void HandleGameOver() { if (gameOverGroup != null) gameOverGroup.SetActive(true); }
     void HandleGameRestarting() { if (gameOverGroup != null) gameOverGroup.SetActive(false); }
+    void HandleStateChanged(GameController.State state) => SyncVisibility();
+
+    void SyncVisibility()
+    {
+        if (canvasRoot == null) return;
+        bool show = controller == null || controller.CurrentState != GameController.State.TitleScreen;
+        canvasRoot.SetActive(show);
+    }
 
     void RefreshLabels()
     {

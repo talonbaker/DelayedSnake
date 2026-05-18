@@ -103,7 +103,7 @@ public class SnakeHead : MonoBehaviour
 
     void Update()
     {
-        if (controller != null && controller.CurrentState == GameController.State.GameOver) return;
+        if (controller != null && controller.CurrentState != GameController.State.Playing) return;
 
         Direction? pressed = ReadInput();
         if (!pressed.HasValue) return;
