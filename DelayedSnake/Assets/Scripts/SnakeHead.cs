@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [RequireComponent(typeof(SpriteRenderer))]
+[DefaultExecutionOrder(-100)]
 public class SnakeHead : MonoBehaviour
 {
     public enum Direction { Up, Down, Left, Right }
@@ -36,6 +37,11 @@ public class SnakeHead : MonoBehaviour
     List<Direction> headExitDirectionHistory;
     List<SnakeBodySegment> body;
     Direction currentDirection;
+    int currentBodyLength;
+
+    public int CurrentBodyLength => currentBodyLength;
+    public Direction CurrentDirection => currentDirection;
+    public event System.Action OnGrew;
 
     [Header("References")]
     [Tooltip("Optional explicit reference. Leave empty to auto-discover by type.")]
@@ -46,6 +52,7 @@ public class SnakeHead : MonoBehaviour
         if (controller == null) controller = GameController.InstanceOrSpawn();
 
         currentDirection = startingDirection;
+        currentBodyLength = initialBodyLength;
         ApplyHeadRotation();
 
         inputBuffer = new Queue<Direction>();
@@ -62,17 +69,36 @@ public class SnakeHead : MonoBehaviour
 
         for (int i = 1; i <= initialBodyLength; i++)
         {
-            var go = new GameObject("SnakeBody_" + i);
-            go.transform.SetParent(null, true);
-            var sr = go.AddComponent<SpriteRenderer>();
-            sr.sortingLayerName = bodySortingLayer;
-            sr.sortingOrder = bodySortingOrderNearHead - (i - 1);
-            var seg = go.AddComponent<SnakeBodySegment>();
-            seg.Bind(this, i);
-            body.Add(seg);
+            SpawnBodySegment(i);
         }
 
         RefreshBody();
+    }
+
+    void SpawnBodySegment(int chainIndex)
+    {
+        var go = new GameObject("SnakeBody_" + chainIndex);
+        go.transform.SetParent(null, true);
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sortingLayerName = bodySortingLayer;
+        sr.sortingOrder = bodySortingOrderNearHead - (chainIndex - 1);
+        var seg = go.AddComponent<SnakeBodySegment>();
+        seg.Bind(this, chainIndex);
+        body.Add(seg);
+    }
+
+    public IEnumerable<Vector3> GetOccupiedCells()
+    {
+        yield return transform.position;
+        if (headPositionHistory == null) yield break;
+        for (int i = 0; i < headPositionHistory.Count; i++) yield return headPositionHistory[i];
+    }
+
+    public void Grow()
+    {
+        currentBodyLength++;
+        SpawnBodySegment(currentBodyLength);
+        OnGrew?.Invoke();
     }
 
     void Update()
@@ -97,15 +123,21 @@ public class SnakeHead : MonoBehaviour
     {
         headPositionHistory.Add(transform.position);
         headExitDirectionHistory.Add(dir);
-        while (headPositionHistory.Count > initialBodyLength)
-        {
-            headPositionHistory.RemoveAt(0);
-            headExitDirectionHistory.RemoveAt(0);
-        }
 
         currentDirection = dir;
         transform.position += DirectionToVector(dir) * cellSize;
         ApplyHeadRotation();
+
+        if (FoodSpawner.Instance != null && FoodSpawner.Instance.TryEatAt(transform.position))
+        {
+            Grow();
+        }
+
+        while (headPositionHistory.Count > currentBodyLength)
+        {
+            headPositionHistory.RemoveAt(0);
+            headExitDirectionHistory.RemoveAt(0);
+        }
 
         RefreshBody();
 
