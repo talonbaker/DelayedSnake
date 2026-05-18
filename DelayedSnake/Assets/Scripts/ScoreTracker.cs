@@ -10,6 +10,9 @@ public class ScoreTracker : MonoBehaviour
     public event Action<int> OnScoreChanged;
 
     SnakeHead snake;
+    GameController controller;
+
+    public event System.Action<int, int> OnNewBestScore;
 
     public static ScoreTracker InstanceOrSpawn()
     {
@@ -34,12 +37,25 @@ public class ScoreTracker : MonoBehaviour
     {
         snake = FindAnyObjectByType<SnakeHead>();
         if (snake != null) snake.OnGrew += HandleGrew;
+
+        controller = GameController.InstanceOrSpawn();
+        if (controller != null) controller.OnGameOver += HandleGameOver;
     }
 
     void OnDestroy()
     {
         if (snake != null) snake.OnGrew -= HandleGrew;
+        if (controller != null) controller.OnGameOver -= HandleGameOver;
         if (Instance == this) Instance = null;
+    }
+
+    void HandleGameOver()
+    {
+        if (snake == null) return;
+        if (HighScoreStore.TrySetBest(snake.controlDelay, Score))
+        {
+            OnNewBestScore?.Invoke(snake.controlDelay, Score);
+        }
     }
 
     void HandleGrew()
