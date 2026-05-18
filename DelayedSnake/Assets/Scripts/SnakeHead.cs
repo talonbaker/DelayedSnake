@@ -32,7 +32,7 @@ public class SnakeHead : MonoBehaviour
     [Tooltip("Sorting order of the body segment nearest the head. Each subsequent segment is one lower.")]
     public int bodySortingOrderNearHead = -1;
 
-    Queue<Direction> inputBuffer;
+    SnakeInputBuffer inputBuffer;
     List<Vector3> headPositionHistory;
     List<Direction> headExitDirectionHistory;
     List<SnakeBodySegment> body;
@@ -55,7 +55,7 @@ public class SnakeHead : MonoBehaviour
         currentBodyLength = initialBodyLength;
         ApplyHeadRotation();
 
-        inputBuffer = new Queue<Direction>();
+        inputBuffer = new SnakeInputBuffer(controlDelay);
         headPositionHistory = new List<Vector3>();
         headExitDirectionHistory = new List<Direction>();
         body = new List<SnakeBodySegment>();
@@ -108,15 +108,9 @@ public class SnakeHead : MonoBehaviour
         Direction? pressed = ReadInput();
         if (!pressed.HasValue) return;
 
-        Direction previous = inputBuffer.Count > 0 ? PeekLast(inputBuffer) : currentDirection;
-        if (IsOpposite(pressed.Value, previous)) return;
-
-        inputBuffer.Enqueue(pressed.Value);
-
-        if (inputBuffer.Count > controlDelay)
-        {
-            ExecuteMove(inputBuffer.Dequeue());
-        }
+        inputBuffer.Delay = controlDelay;
+        Direction? ready = inputBuffer.Push(pressed.Value, currentDirection);
+        if (ready.HasValue) ExecuteMove(ready.Value);
     }
 
     void ExecuteMove(Direction dir)
@@ -178,21 +172,6 @@ public class SnakeHead : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A)) return Direction.Left;
         if (Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D)) return Direction.Right;
         return null;
-    }
-
-    static bool IsOpposite(Direction a, Direction b)
-    {
-        return (a == Direction.Up && b == Direction.Down)
-            || (a == Direction.Down && b == Direction.Up)
-            || (a == Direction.Left && b == Direction.Right)
-            || (a == Direction.Right && b == Direction.Left);
-    }
-
-    static Direction PeekLast(Queue<Direction> q)
-    {
-        Direction last = default;
-        foreach (var d in q) last = d;
-        return last;
     }
 
     public static Vector3 DirectionToVector(Direction d)
