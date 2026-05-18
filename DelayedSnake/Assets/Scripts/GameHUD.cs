@@ -19,6 +19,7 @@ public class GameHUD : MonoBehaviour
     Text scoreLabel;
     Text delayLabel;
     GameObject gameOverGroup;
+    GameObject pausedGroup;
     GameObject canvasRoot;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -108,6 +109,25 @@ public class GameHUD : MonoBehaviour
             .text = "press R to restart";
 
         gameOverGroup.SetActive(false);
+
+        pausedGroup = new GameObject("PausedGroup");
+        pausedGroup.transform.SetParent(canvasGo.transform, false);
+        var pausedRt = pausedGroup.AddComponent<RectTransform>();
+        pausedRt.anchorMin = new Vector2(0.5f, 0.5f);
+        pausedRt.anchorMax = new Vector2(0.5f, 0.5f);
+        pausedRt.pivot = new Vector2(0.5f, 0.5f);
+        pausedRt.anchoredPosition = Vector2.zero;
+        pausedRt.sizeDelta = new Vector2(800, 240);
+
+        CreateLabel(pausedGroup.transform, "PausedHeadline", gameOverFontSize, labelColor, TextAnchor.MiddleCenter,
+            anchor: new Vector2(0.5f, 1f), pivot: new Vector2(0.5f, 1f), anchoredPos: new Vector2(0, 0), size: new Vector2(800, 120))
+            .text = "PAUSED";
+
+        CreateLabel(pausedGroup.transform, "PausedSubhead", labelFontSize, labelColor, TextAnchor.MiddleCenter,
+            anchor: new Vector2(0.5f, 0f), pivot: new Vector2(0.5f, 0f), anchoredPos: new Vector2(0, 0), size: new Vector2(800, 80))
+            .text = "press Escape to resume";
+
+        pausedGroup.SetActive(false);
     }
 
     Text CreateLabel(Transform parent, string name, int fontSize, Color color, TextAnchor textAlign,
@@ -133,8 +153,16 @@ public class GameHUD : MonoBehaviour
 
     void HandleScoreChanged(int score) => RefreshLabels();
     void HandleGameOver() { if (gameOverGroup != null) gameOverGroup.SetActive(true); }
-    void HandleGameRestarting() { if (gameOverGroup != null) gameOverGroup.SetActive(false); }
-    void HandleStateChanged(GameController.State state) => SyncVisibility();
+    void HandleGameRestarting()
+    {
+        if (gameOverGroup != null) gameOverGroup.SetActive(false);
+        if (pausedGroup != null) pausedGroup.SetActive(false);
+    }
+    void HandleStateChanged(GameController.State state)
+    {
+        SyncVisibility();
+        if (pausedGroup != null) pausedGroup.SetActive(state == GameController.State.Paused);
+    }
 
     void SyncVisibility()
     {
