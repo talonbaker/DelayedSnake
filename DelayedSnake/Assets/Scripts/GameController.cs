@@ -1,0 +1,91 @@
+using System;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+[DisallowMultipleComponent]
+public class GameController : MonoBehaviour
+{
+    public static GameController Instance { get; private set; }
+
+    public enum State { Playing, GameOver }
+
+    [Header("Playfield")]
+    [Tooltip("Playfield size in cells (width x height). Should match the visible play area on the notebook background.")]
+    public Vector2Int playfieldSizeInCells = new Vector2Int(21, 15);
+
+    [Tooltip("World-space center of the playfield.")]
+    public Vector2 playfieldCenter = Vector2.zero;
+
+    [Tooltip("World units per cell. Must match SnakeHead.cellSize.")]
+    public float cellSize = 1f;
+
+    [Header("Restart")]
+    [Tooltip("Key that reloads the scene when the snake is dead.")]
+    public KeyCode restartKey = KeyCode.R;
+
+    public State CurrentState { get; private set; } = State.Playing;
+
+    public event Action OnGameOver;
+    public event Action OnGameRestarting;
+
+    public static GameController InstanceOrSpawn()
+    {
+        if (Instance != null) return Instance;
+        var found = FindAnyObjectByType<GameController>();
+        if (found != null) return found;
+        var go = new GameObject("GameController (auto)");
+        return go.AddComponent<GameController>();
+    }
+
+    void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
+    }
+
+    void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+    }
+
+    void Update()
+    {
+        if (CurrentState == State.GameOver && Input.GetKeyDown(restartKey))
+        {
+            RestartScene();
+        }
+    }
+
+    public bool IsInBounds(Vector3 worldPos)
+    {
+        return IsInBounds(worldPos, playfieldCenter, playfieldSizeInCells, cellSize);
+    }
+
+    public static bool IsInBounds(Vector3 worldPos, Vector2 center, Vector2Int sizeInCells, float cellSize)
+    {
+        float halfW = sizeInCells.x * 0.5f * cellSize;
+        float halfH = sizeInCells.y * 0.5f * cellSize;
+        const float eps = 1e-4f;
+        return worldPos.x >= center.x - halfW - eps
+            && worldPos.x <= center.x + halfW + eps
+            && worldPos.y >= center.y - halfH - eps
+            && worldPos.y <= center.y + halfH + eps;
+    }
+
+    public void TriggerGameOver()
+    {
+        if (CurrentState == State.GameOver) return;
+        CurrentState = State.GameOver;
+        OnGameOver?.Invoke();
+    }
+
+    public void RestartScene()
+    {
+        OnGameRestarting?.Invoke();
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+}
