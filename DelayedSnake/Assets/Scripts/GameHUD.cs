@@ -11,6 +11,7 @@ public class GameHUD : MonoBehaviour
     public int gameOverFontSize = 64;
     public Color labelColor = Color.black;
     public Color gameOverColor = new Color(0.7f, 0f, 0f, 1f);
+    public Color winColor = new Color(0.0f, 0.5f, 0.1f, 1f);
 
     SnakeHead snake;
     ScoreTracker scoreTracker;
@@ -20,6 +21,7 @@ public class GameHUD : MonoBehaviour
     Text delayLabel;
     GameObject gameOverGroup;
     GameObject pausedGroup;
+    GameObject wonGroup;
     GameObject canvasRoot;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -46,6 +48,7 @@ public class GameHUD : MonoBehaviour
         if (controller != null)
         {
             controller.OnGameOver += HandleGameOver;
+            controller.OnWon += HandleWon;
             controller.OnGameRestarting += HandleGameRestarting;
             controller.OnStateChanged += HandleStateChanged;
         }
@@ -64,6 +67,7 @@ public class GameHUD : MonoBehaviour
         if (controller != null)
         {
             controller.OnGameOver -= HandleGameOver;
+            controller.OnWon -= HandleWon;
             controller.OnGameRestarting -= HandleGameRestarting;
             controller.OnStateChanged -= HandleStateChanged;
         }
@@ -128,6 +132,25 @@ public class GameHUD : MonoBehaviour
             .text = "press Escape to resume";
 
         pausedGroup.SetActive(false);
+
+        wonGroup = new GameObject("WonGroup");
+        wonGroup.transform.SetParent(canvasGo.transform, false);
+        var wonRt = wonGroup.AddComponent<RectTransform>();
+        wonRt.anchorMin = new Vector2(0.5f, 0.5f);
+        wonRt.anchorMax = new Vector2(0.5f, 0.5f);
+        wonRt.pivot = new Vector2(0.5f, 0.5f);
+        wonRt.anchoredPosition = Vector2.zero;
+        wonRt.sizeDelta = new Vector2(900, 240);
+
+        CreateLabel(wonGroup.transform, "WonHeadline", gameOverFontSize, winColor, TextAnchor.MiddleCenter,
+            anchor: new Vector2(0.5f, 1f), pivot: new Vector2(0.5f, 1f), anchoredPos: new Vector2(0, 0), size: new Vector2(900, 120))
+            .text = "YOU FILLED THE BOARD";
+
+        CreateLabel(wonGroup.transform, "WonSubhead", labelFontSize, labelColor, TextAnchor.MiddleCenter,
+            anchor: new Vector2(0.5f, 0f), pivot: new Vector2(0.5f, 0f), anchoredPos: new Vector2(0, 0), size: new Vector2(900, 80))
+            .text = "press R to play again";
+
+        wonGroup.SetActive(false);
     }
 
     Text CreateLabel(Transform parent, string name, int fontSize, Color color, TextAnchor textAlign,
@@ -153,10 +176,12 @@ public class GameHUD : MonoBehaviour
 
     void HandleScoreChanged(int score) => RefreshLabels();
     void HandleGameOver() { if (gameOverGroup != null) gameOverGroup.SetActive(true); }
+    void HandleWon() { if (wonGroup != null) wonGroup.SetActive(true); }
     void HandleGameRestarting()
     {
         if (gameOverGroup != null) gameOverGroup.SetActive(false);
         if (pausedGroup != null) pausedGroup.SetActive(false);
+        if (wonGroup != null) wonGroup.SetActive(false);
     }
     void HandleStateChanged(GameController.State state)
     {

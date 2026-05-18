@@ -39,17 +39,25 @@ public class ScoreTracker : MonoBehaviour
         if (snake != null) snake.OnGrew += HandleGrew;
 
         controller = GameController.InstanceOrSpawn();
-        if (controller != null) controller.OnGameOver += HandleGameOver;
+        if (controller != null)
+        {
+            controller.OnGameOver += HandleRunEnded;
+            controller.OnWon += HandleRunEnded;
+        }
     }
 
     void OnDestroy()
     {
         if (snake != null) snake.OnGrew -= HandleGrew;
-        if (controller != null) controller.OnGameOver -= HandleGameOver;
+        if (controller != null)
+        {
+            controller.OnGameOver -= HandleRunEnded;
+            controller.OnWon -= HandleRunEnded;
+        }
         if (Instance == this) Instance = null;
     }
 
-    void HandleGameOver()
+    void HandleRunEnded()
     {
         if (snake == null) return;
         if (HighScoreStore.TrySetBest(snake.controlDelay, Score))

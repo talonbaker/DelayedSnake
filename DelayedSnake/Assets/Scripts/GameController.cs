@@ -7,7 +7,7 @@ public class GameController : MonoBehaviour
 {
     public static GameController Instance { get; private set; }
 
-    public enum State { TitleScreen, Playing, Paused, GameOver }
+    public enum State { TitleScreen, Playing, Paused, GameOver, Won }
 
     [Header("Playfield")]
     [Tooltip("Playfield size in cells (width x height). Should match the visible play area on the notebook background.")]
@@ -29,8 +29,11 @@ public class GameController : MonoBehaviour
 
     public event Action OnGameOver;
     public event Action OnGameRestarting;
+    public event Action OnWon;
     public event Action<State> OnStateChanged;
     public event Action OnPlayStarted;
+
+    public bool IsRunFinished => CurrentState == State.GameOver || CurrentState == State.Won;
 
     public static GameController InstanceOrSpawn()
     {
@@ -58,7 +61,7 @@ public class GameController : MonoBehaviour
 
     void Update()
     {
-        if (CurrentState == State.GameOver && Input.GetKeyDown(restartKey))
+        if (IsRunFinished && Input.GetKeyDown(restartKey))
         {
             RestartScene();
             return;
@@ -111,11 +114,21 @@ public class GameController : MonoBehaviour
 
     public void TriggerGameOver()
     {
-        if (CurrentState == State.GameOver) return;
+        if (IsRunFinished) return;
         CurrentState = State.GameOver;
         OnGameOver?.Invoke();
         OnStateChanged?.Invoke(CurrentState);
     }
+
+    public void TriggerWin()
+    {
+        if (IsRunFinished) return;
+        CurrentState = State.Won;
+        OnWon?.Invoke();
+        OnStateChanged?.Invoke(CurrentState);
+    }
+
+    public int PlayfieldCellCount => playfieldSizeInCells.x * playfieldSizeInCells.y;
 
     public void RestartScene()
     {
