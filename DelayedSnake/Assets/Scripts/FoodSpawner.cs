@@ -84,9 +84,7 @@ public class FoodSpawner : MonoBehaviour
         {
             int ix = Random.Range(0, size.x);
             int iy = Random.Range(0, size.y);
-            float x = center.x + (ix - (size.x - 1) * 0.5f) * cs;
-            float y = center.y + (iy - (size.y - 1) * 0.5f) * cs;
-            Vector3 candidate = new Vector3(x, y, 0f);
+            Vector3 candidate = CellIndexToWorld(ix, iy, center, size, cs);
 
             bool blocked = false;
             for (int i = 0; i < occupied.Count; i++)
@@ -97,5 +95,12 @@ public class FoodSpawner : MonoBehaviour
         }
 
         return new Vector3(center.x, center.y, 0f);
+    }
+
+    public static Vector3 CellIndexToWorld(int ix, int iy, Vector2 center, Vector2Int sizeInCells, float cellSize)
+    {
+        float x = center.x + (ix - (sizeInCells.x - 1) * 0.5f) * cellSize;
+        float y = center.y + (iy - (sizeInCells.y - 1) * 0.5f) * cellSize;
+        return new Vector3(x, y, 0f);
     }
 }
