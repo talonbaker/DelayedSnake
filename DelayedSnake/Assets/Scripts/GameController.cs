@@ -7,7 +7,7 @@ public class GameController : MonoBehaviour
 {
     public static GameController Instance { get; private set; }
 
-    public enum State { TitleScreen, Playing, GameOver }
+    public enum State { TitleScreen, Playing, Paused, GameOver }
 
     [Header("Playfield")]
     [Tooltip("Playfield size in cells (width x height). Should match the visible play area on the notebook background.")]
@@ -22,6 +22,8 @@ public class GameController : MonoBehaviour
     [Header("Restart")]
     [Tooltip("Key that reloads the scene when the snake is dead.")]
     public KeyCode restartKey = KeyCode.R;
+    [Tooltip("Key that toggles pause while playing.")]
+    public KeyCode pauseKey = KeyCode.Escape;
 
     public State CurrentState { get; private set; } = State.TitleScreen;
 
@@ -59,7 +61,28 @@ public class GameController : MonoBehaviour
         if (CurrentState == State.GameOver && Input.GetKeyDown(restartKey))
         {
             RestartScene();
+            return;
         }
+
+        if (Input.GetKeyDown(pauseKey))
+        {
+            if (CurrentState == State.Playing) Pause();
+            else if (CurrentState == State.Paused) Resume();
+        }
+    }
+
+    public void Pause()
+    {
+        if (CurrentState != State.Playing) return;
+        CurrentState = State.Paused;
+        OnStateChanged?.Invoke(CurrentState);
+    }
+
+    public void Resume()
+    {
+        if (CurrentState != State.Paused) return;
+        CurrentState = State.Playing;
+        OnStateChanged?.Invoke(CurrentState);
     }
 
     public bool IsInBounds(Vector3 worldPos)
