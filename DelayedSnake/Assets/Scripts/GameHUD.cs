@@ -37,7 +37,11 @@ public class GameHUD : MonoBehaviour
 
         BuildHud();
 
-        if (scoreTracker != null) scoreTracker.OnScoreChanged += HandleScoreChanged;
+        if (scoreTracker != null)
+        {
+            scoreTracker.OnScoreChanged += HandleScoreChanged;
+            scoreTracker.OnNewBestScore += HandleNewBestScore;
+        }
         if (controller != null)
         {
             controller.OnGameOver += HandleGameOver;
@@ -51,7 +55,11 @@ public class GameHUD : MonoBehaviour
 
     void OnDestroy()
     {
-        if (scoreTracker != null) scoreTracker.OnScoreChanged -= HandleScoreChanged;
+        if (scoreTracker != null)
+        {
+            scoreTracker.OnScoreChanged -= HandleScoreChanged;
+            scoreTracker.OnNewBestScore -= HandleNewBestScore;
+        }
         if (controller != null)
         {
             controller.OnGameOver -= HandleGameOver;
@@ -59,6 +67,8 @@ public class GameHUD : MonoBehaviour
             controller.OnStateChanged -= HandleStateChanged;
         }
     }
+
+    void HandleNewBestScore(int delay, int score) => RefreshLabels();
 
     void BuildHud()
     {
@@ -135,7 +145,10 @@ public class GameHUD : MonoBehaviour
 
     void RefreshLabels()
     {
-        if (scoreLabel != null) scoreLabel.text = "Score: " + (scoreTracker != null ? scoreTracker.Score : 0);
-        if (delayLabel != null) delayLabel.text = "Delay: " + (snake != null ? snake.controlDelay : 0);
+        int delay = snake != null ? snake.controlDelay : 0;
+        int score = scoreTracker != null ? scoreTracker.Score : 0;
+        int best = HighScoreStore.GetBest(delay);
+        if (scoreLabel != null) scoreLabel.text = "Score: " + score + "    Best: " + best;
+        if (delayLabel != null) delayLabel.text = "Delay: " + delay;
     }
 }

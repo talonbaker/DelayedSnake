@@ -23,6 +23,7 @@ public class TitleScreenUI : MonoBehaviour
 
     GameObject overlay;
     Text delayValueLabel;
+    Text bestLabel;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void EnsureExists()
@@ -85,8 +86,13 @@ public class TitleScreenUI : MonoBehaviour
 
     void RefreshDelayLabel()
     {
-        if (delayValueLabel == null || snake == null) return;
-        delayValueLabel.text = "input delay: " + snake.controlDelay;
+        if (snake == null) return;
+        if (delayValueLabel != null) delayValueLabel.text = "input delay: " + snake.controlDelay;
+        if (bestLabel != null)
+        {
+            int best = HighScoreStore.GetBest(snake.controlDelay);
+            bestLabel.text = best > 0 ? ("best at this delay: " + best) : "best at this delay: —";
+        }
     }
 
     void BuildOverlay()
@@ -135,6 +141,9 @@ public class TitleScreenUI : MonoBehaviour
         CreateLabel(overlay.transform, "DelayHint", promptFontSize, promptColor, FontStyle.Normal,
             anchor: new Vector2(0.5f, 0.5f), pivot: new Vector2(0.5f, 0.5f), pos: new Vector2(0, -70), size: new Vector2(800, 40))
             .text = "up / down to change";
+
+        bestLabel = CreateLabel(overlay.transform, "BestLabel", promptFontSize, promptColor, FontStyle.Italic,
+            anchor: new Vector2(0.5f, 0.5f), pivot: new Vector2(0.5f, 0.5f), pos: new Vector2(0, -120), size: new Vector2(800, 40));
 
         CreateLabel(overlay.transform, "StartPrompt", promptFontSize, promptColor, FontStyle.Normal,
             anchor: new Vector2(0.5f, 0.5f), pivot: new Vector2(0.5f, 0.5f), pos: new Vector2(0, -180), size: new Vector2(800, 60))
