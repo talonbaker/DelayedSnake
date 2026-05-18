@@ -1,0 +1,43 @@
+name: Decision request
+description: An open question that needs the maintainer's pick.
+title: "[Decision] "
+labels: ["type:decision", "status:awaiting-decision"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this when you (or a Sonnet) have an open question that can't be resolved
+        by reading docs or code. The merge of this Issue captures the answer.
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: The decision to be made, framed clearly.
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Options
+      description: Concrete choices with the trade-offs spelled out. Recommended option should be first.
+      value: |
+        ### Option A (recommended)
+        - Pros:
+        - Cons:
+
+        ### Option B
+        - Pros:
+        - Cons:
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Anything the decider needs to know — constraints, prior decisions, related Issues.
+  - type: input
+    id: blocking
+    attributes:
+      label: Blocking
+      description: Which Stories or PRs are waiting on this?
+      placeholder: "#12, #18"
