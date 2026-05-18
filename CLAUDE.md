@@ -26,10 +26,13 @@ hand-drawn notebook doodle.
 
 ## Where work is tracked
 
-- Issues, PRs, Project board: <https://github.com/talonbaker/DelayedSnake>
-- Project board v2 columns (per user CLAUDE.md §3): Backlog → Ready → In Progress → In Review → Awaits Weekend Test → Done
+- Repo: <https://github.com/talonbaker/DelayedSnake>
+- Issues: <https://github.com/talonbaker/DelayedSnake/issues>
+- PRs: <https://github.com/talonbaker/DelayedSnake/pulls>
+- Project board (v2): <https://github.com/users/talonbaker/projects/3>
+- Active Epic — *v0.1, Core playable snake*: <https://github.com/talonbaker/DelayedSnake/issues/14>
 
-When the Project v2 board URL exists, link it here.
+Project board columns (per user CLAUDE.md §3): Backlog → Ready → In Progress → In Review → Awaits Weekend Test → Done.
 
 ## Conventions
 
