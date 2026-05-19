@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
@@ -39,9 +40,9 @@ public static class BuildScript
 
         var report = BuildPipeline.BuildPlayer(options);
         var summary = report.summary;
-        Debug.Log($"[BuildScript] WebGL build result: {summary.result} ({summary.totalSize} bytes)");
+        Debug.Log($"[BuildScript] WebGL build result: {summary.result} ({summary.totalSize} bytes) -> {outDir}");
 
-        if (summary.result != BuildResult.Succeeded)
+        if (summary.result != BuildResult.Succeeded && Application.isBatchMode)
             EditorApplication.Exit(1);
     }
 }
