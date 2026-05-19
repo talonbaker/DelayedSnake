@@ -25,6 +25,14 @@ public class FoodSpawner : MonoBehaviour
 
     Food activeFood;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void EnsureExists()
+    {
+        if (FindAnyObjectByType<FoodSpawner>() != null) return;
+        var go = new GameObject("FoodSpawner (auto)");
+        go.AddComponent<FoodSpawner>();
+    }
+
     void Awake()
     {
         if (Instance != null && Instance != this)
@@ -33,6 +41,7 @@ public class FoodSpawner : MonoBehaviour
             return;
         }
         Instance = this;
+        if (foodSprite == null) foodSprite = Resources.Load<Sprite>("Eraser");
     }
 
     void OnDestroy()
