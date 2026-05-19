@@ -6,6 +6,7 @@ using UnityEngine;
 
 public static class BuildScript
 {
+    [MenuItem("Build/WebGL to talonbaker.github.io snake")]
     public static void BuildWebGL()
     {
         string outDir = Environment.GetEnvironmentVariable("WEBGL_OUT_DIR");
