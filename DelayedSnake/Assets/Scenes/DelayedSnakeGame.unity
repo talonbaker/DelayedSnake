@@ -339,7 +339,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   cellSize: 1
-  initialBodyLength: 3
+  initialBodyLength: 2
   startingDirection: 0
   controlDelay: 1
   straightBodySprite: {fileID: 21300000, guid: e8bdbff35f6942349aaa490d2f177056, type: 3}

@@ -25,6 +25,18 @@ public class GameController : MonoBehaviour
     [Tooltip("Key that toggles pause while playing.")]
     public KeyCode pauseKey = KeyCode.Escape;
 
+    [Header("Visual backdrop (optional)")]
+    [Tooltip("If set, spawns a backdrop sprite centered on the playfield and scaled to cover it. Leave empty to draw no backdrop.")]
+    public Sprite backdropSprite;
+    [Tooltip("Sorting layer for the backdrop sprite.")]
+    public string backdropSortingLayer = "Default";
+    [Tooltip("Sorting order — should sit behind every other sprite in the scene.")]
+    public int backdropSortingOrder = -100;
+    [Tooltip("Tint applied to the backdrop. Use this to fade or recolor the paper.")]
+    public Color backdropColor = Color.white;
+    [Tooltip("Extra cells of padding around the playfield that the backdrop should cover.")]
+    [Min(0f)] public float backdropPaddingCells = 1.5f;
+
     public State CurrentState { get; private set; } = State.TitleScreen;
 
     public event Action OnGameOver;
@@ -52,6 +64,33 @@ public class GameController : MonoBehaviour
             return;
         }
         Instance = this;
+    }
+
+    void Start()
+    {
+        SpawnBackdrop();
+    }
+
+    void SpawnBackdrop()
+    {
+        if (backdropSprite == null) return;
+
+        var go = new GameObject("PlayfieldBackdrop");
+        go.transform.SetParent(transform, false);
+        go.transform.position = new Vector3(playfieldCenter.x, playfieldCenter.y, 1f);
+
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = backdropSprite;
+        sr.color = backdropColor;
+        sr.sortingLayerName = backdropSortingLayer;
+        sr.sortingOrder = backdropSortingOrder;
+
+        Vector2 spriteWorldSize = backdropSprite.bounds.size;
+        if (spriteWorldSize.x <= 0f || spriteWorldSize.y <= 0f) return;
+
+        float targetWidth = (playfieldSizeInCells.x + backdropPaddingCells * 2f) * cellSize;
+        float targetHeight = (playfieldSizeInCells.y + backdropPaddingCells * 2f) * cellSize;
+        go.transform.localScale = new Vector3(targetWidth / spriteWorldSize.x, targetHeight / spriteWorldSize.y, 1f);
     }
 
     void OnDestroy()
